@@ -1,10 +1,13 @@
 package com.yellres.biliscout.bilibili;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+
+import com.yellres.biliscout.exception.BilibiliApiException;
 
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.JsonNode;
@@ -57,6 +60,16 @@ public class CommentConverterTest {
         assertEquals(2, list.size());
         assertEquals(222222, list.get(1).commentId());
         assertEquals("第二条评论", list.get(1).content());
+
+    }
+
+    @Test
+    void testGetVideoCommentErr() {
+        String str = """
+                { "code": -412, "message": "请求被拦截" }
+                """;
+        JsonNode item = new ObjectMapper().readTree(str);
+        assertThrows(BilibiliApiException.class, () -> CommentConverter.fromResponse(item));
 
     }
 }
