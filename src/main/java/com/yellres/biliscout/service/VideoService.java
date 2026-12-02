@@ -9,9 +9,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.yellres.biliscout.bilibili.BilibiliClient;
+import com.yellres.biliscout.bilibili.CommentConverter;
 import com.yellres.biliscout.bilibili.SubtitleCue;
 import com.yellres.biliscout.bilibili.VideoComment;
 import com.yellres.biliscout.bilibili.VideoConverter;
+import com.yellres.biliscout.bilibili.VideoDetail;
+import com.yellres.biliscout.bilibili.VideoDetailConverter;
 import com.yellres.biliscout.entity.Video;
 import com.yellres.biliscout.exception.BilibiliApiException;
 import com.yellres.biliscout.mapper.CommentMapper;
@@ -87,5 +90,17 @@ public class VideoService {
         if (validComments.isEmpty())
             return;
         commentMapper.upsertBatch(video.getId(), validComments);
+    }
+
+    public void fetchAndSaveComments(String bvid) {
+        Video video = videoMapper.selectByBvid(bvid);
+        if (video == null) {
+            throw new IllegalArgumentException("找不到视频，bvid=" + bvid);
+        }
+        JsonNode vdJNode = this.bilibiliClient.fetchVideoDetail(bvid);
+        VideoDetail vd = VideoDetailConverter.fromResponse(vdJNode);
+        JsonNode vcJsonNode = bilibiliClient.fetchVideoComment(vd.aid());
+        List<VideoComment> list = CommentConverter.fromResponse(vcJsonNode);
+        saveComments(bvid, list);
     }
 }
