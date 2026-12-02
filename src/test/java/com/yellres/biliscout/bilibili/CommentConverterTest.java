@@ -2,6 +2,8 @@ package com.yellres.biliscout.bilibili;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.ObjectMapper;
@@ -30,5 +32,31 @@ public class CommentConverterTest {
         assertEquals(123456, cmt.commentId());
         assertEquals("", cmt.content());
         assertEquals(1700000000, cmt.postedAt());
+    }
+
+    @Test
+    void testEmptyVideoComment() {
+        String str = """
+                { "code": 0, "data": {} }
+                """;
+        JsonNode item = new ObjectMapper().readTree(str);
+        List<VideoComment> list = CommentConverter.fromResponse(item);
+        assertEquals(0, list.size());
+    }
+
+    @Test
+    void testGetVideoComment() {
+        String str = """
+                            { "code": 0, "data": {    "replies": [
+                  { "rpid": 111111, "ctime": 1700000000, "content": { "message": "第一条评论" } },
+                  { "rpid": 222222, "ctime": 1700000100, "content": { "message": "第二条评论" } }
+                ]} }
+                            """;
+        JsonNode item = new ObjectMapper().readTree(str);
+        List<VideoComment> list = CommentConverter.fromResponse(item);
+        assertEquals(2, list.size());
+        assertEquals(222222, list.get(1).commentId());
+        assertEquals("第二条评论", list.get(1).content());
+
     }
 }
