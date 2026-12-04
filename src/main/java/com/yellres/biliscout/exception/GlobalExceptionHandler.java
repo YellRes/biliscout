@@ -1,4 +1,5 @@
 package com.yellres.biliscout.exception;
+
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.yellres.biliscout.common.Result;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -15,75 +16,70 @@ import org.slf4j.Logger;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(TaskNotFoundException.class)
     public ResponseEntity<Result<Void>> handleTaskNotFound(
-        TaskNotFoundException ex
-    ) {
+            TaskNotFoundException ex) {
         return ResponseEntity.status(404).body(
-            new Result<>(40401, ex.getMessage(), null)
-        );
+                new Result<>(40401, ex.getMessage(), null));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Result<Void>> methodArgumentNotValid(
-        MethodArgumentNotValidException ex
-    ) {
+            MethodArgumentNotValidException ex) {
         FieldError fieldError = ex.getBindingResult().getFieldError();
 
         String message = fieldError == null
-            ? "请求参数不合法"
-            : fieldError.getDefaultMessage();
+                ? "请求参数不合法"
+                : fieldError.getDefaultMessage();
         return ResponseEntity.status(400).body(
-            new Result<>(40001, message, null)
-        );
+                new Result<>(40001, message, null));
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Result<Void>> methodArgumentMismatch(
-        MethodArgumentTypeMismatchException ex
-    ) {
+            MethodArgumentTypeMismatchException ex) {
         String message = ex.getName() + " = " + ex.getValue() + " doesnt match";
         return ResponseEntity.status(400).body(
-            new Result<>(40002, message, null)
-        );
+                new Result<>(40002, message, null));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Result<Void>> httpMessageNotReadable(
-        HttpMessageNotReadableException ex
-    ) {
+            HttpMessageNotReadableException ex) {
         String message = "请求体格式不正确";
         return ResponseEntity.status(400).body(
-            new Result<>(40003, message, null)
-        );
+                new Result<>(40003, message, null));
+    }
+
+    @ExceptionHandler(VideoNotFoundException.class)
+    public ResponseEntity<Result<Void>> videoNotFound(
+            VideoNotFoundException ex) {
+        return ResponseEntity.status(404).body(
+                new Result<>(40402, ex.getMessage(), null));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Result<Void>> commonException(
-        Exception ex
-    ) {
+            Exception ex) {
         log.error("未处理的异常", ex);
         return ResponseEntity.status(500).body(
-            new Result<>(50001, "服务器内部错误，请稍后重试", null)
-        );
+                new Result<>(50001, "服务器内部错误，请稍后重试", null));
     }
 
     @ExceptionHandler(BilibiliApiException.class)
     public ResponseEntity<Result<Void>> bilibiliInnerError(BilibiliApiException ex) {
         log.warn("b站服务暂时不可用: {}", ex.getMessage());
         return ResponseEntity.status(502).body(
-            new Result<>(50201, "b站服务暂时不可用", null)
-        );
+                new Result<>(50201, "b站服务暂时不可用", null));
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<Result<Void>> handlerMethodValidationException(
-        HandlerMethodValidationException ex
-    ) {
+            HandlerMethodValidationException ex) {
         log.debug("传参错误", ex);
         return ResponseEntity.status(400).body(
-            new Result<>(40004, "请求参数不合法", null)
-        );
+                new Result<>(40004, "请求参数不合法", null));
     }
 
 }

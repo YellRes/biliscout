@@ -17,6 +17,7 @@ import com.yellres.biliscout.bilibili.VideoDetail;
 import com.yellres.biliscout.bilibili.VideoDetailConverter;
 import com.yellres.biliscout.entity.Video;
 import com.yellres.biliscout.exception.BilibiliApiException;
+import com.yellres.biliscout.exception.VideoNotFoundException;
 import com.yellres.biliscout.mapper.CommentMapper;
 import com.yellres.biliscout.mapper.SubtitleMapper;
 import com.yellres.biliscout.mapper.VideoMapper;
@@ -95,7 +96,7 @@ public class VideoService {
     public void fetchAndSaveComments(String bvid) {
         Video video = videoMapper.selectByBvid(bvid);
         if (video == null) {
-            throw new IllegalArgumentException("找不到视频，bvid=" + bvid);
+            throw new VideoNotFoundException(bvid);
         }
         JsonNode vdJNode = this.bilibiliClient.fetchVideoDetail(bvid);
         VideoDetail vd = VideoDetailConverter.fromResponse(vdJNode);
